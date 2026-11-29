@@ -26,6 +26,7 @@ const ServicesPage = lazy(() => import('./pages/ServicesPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const ContactsPage = lazy(() => import('./pages/ContactsPage'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
+const AcademyPage = lazy(() => import('./pages/AcademyPage'));
 const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage'));
 const MortgagePage = lazy(() => import('./pages/MortgagePage'));
 const BlogPage = lazy(() => import('./pages/BlogPage'));
@@ -51,11 +52,13 @@ function AppShell() {
   const { basePath: pathname, locale, loading, error, retry, text } = useLocale();
   const t = useMemo(() => translateDisplayStrings(translations.ru, text), [text]);
   const isAdminRoute = pathname.startsWith('/admin') || pathname === '/login';
+  // Академия — самостоятельная страница-визитка со своими русским и таджикским текстами: без шапки, подвала и ожидания словаря.
+  const isAcademy = pathname === '/academy';
   useSwipeBackGesture();
   useStatusBarColor();
   useAnalyticsTracker();
 
-  if (loading || error) {
+  if ((loading || error) && !isAcademy) {
     const status = locale === 'tg'
       ? (error ? 'Саҳифаро бор карда натавонистем.' : 'Саҳифа бор шуда истодааст…')
       : (error ? 'Unable to load this page.' : 'Loading page…');
@@ -70,8 +73,8 @@ function AppShell() {
     <CmsProvider>
       <div className="min-h-screen bg-white">
         <ScrollToTop />
-        {!isAdminRoute && <Header t={t} />}
-        <main className={isAdminRoute ? '' : 'pb-16 lg:pb-0'}>
+        {!isAdminRoute && !isAcademy && <Header t={t} />}
+        <main className={isAdminRoute || isAcademy ? '' : 'pb-16 lg:pb-0'}>
           <Suspense fallback={<div className="min-h-screen" />}>
             <Routes location={{ ...location, pathname }}>
               <Route path="/" element={<Home t={t} />} />
@@ -86,6 +89,7 @@ function AppShell() {
               <Route path="/about" element={<AboutPage />} />
               <Route path="/contacts" element={<ContactsPage t={t} />} />
               <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/academy" element={<AcademyPage />} />
               <Route path="/blog" element={<BlogPage t={t} />} />
               <Route path="/blog/:id" element={<BlogArticlePage />} />
               <Route path="/favorites" element={<FavoritesPage />} />
@@ -108,10 +112,10 @@ function AppShell() {
             </Routes>
           </Suspense>
         </main>
-        {!isAdminRoute && <Footer />}
-        {!isAdminRoute && <MobileNav />}
+        {!isAdminRoute && !isAcademy && <Footer />}
+        {!isAdminRoute && !isAcademy && <MobileNav />}
         {/* Только на публичных страницах: в админке чат с консультантом ни к чему. */}
-        {!isAdminRoute && <ChatWidget />}
+        {!isAdminRoute && !isAcademy && <ChatWidget />}
       </div>
     </CmsProvider>
   );

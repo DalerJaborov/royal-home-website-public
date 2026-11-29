@@ -14,6 +14,7 @@ import { legacyArticleTranslated, type LegacyArticleSource } from '@contracts/le
 import { dushanbeIso } from '@contracts/listing-jsonld';
 import { listingVideoContentUrl, listingVideoMeta } from '@contracts/listing-video';
 import { DISTRICT_PAGES, districtListings } from '@contracts/district-catalog';
+import { ACADEMY_PATHS } from '@contracts/academy-page';
 
 const SITE_ORIGIN = "https://royalhome.tj";
 
@@ -72,6 +73,9 @@ export async function buildSitemapXml(): Promise<string> {
     for (const alternate of alternates) if (alternate.language !== 'ru') urls.push(urlTag(localizedPath(basePath, alternate.language), lastmod, alternates));
   };
   STATIC_PATHS.forEach(path => append(path));
+  // Академия: русская и таджикская версии с готовым текстом (contracts/academy-page.ts), не из словаря перевода.
+  const academyAlternates = (['ru', 'tg'] as const).map(language => ({ language, path: ACADEMY_PATHS[language] }));
+  for (const language of ['ru', 'tg'] as const) urls.push(urlTag(ACADEMY_PATHS[language], undefined, academyAlternates));
 
   // Страницы услуг — шесть отдельных адресов с собственными title и описанием
   // (см. contracts/services-seo.ts). В карте сайта их не было вовсе: поисковик
