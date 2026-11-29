@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD86B"/><stop offset="1" stop-color="#E8A317"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#EEF2F8"/>
+  <!-- cylinder -->
+  <rect x="9" y="26" width="13" height="22" rx="3" fill="url(#g)"/>
+  <!-- tower -->
+  <path d="M26 12 L40 8 L40 44 L26 48 Z" fill="url(#g)"/>
+  <path d="M40 8 L47 12 L47 46 L40 44 Z" fill="#C98A10"/>
+  <!-- roof -->
+  <path d="M5 49 L30 31 L55 49 Z" fill="#F5B72E"/>
+  <rect x="26" y="40" width="9" height="9" rx="1.5" fill="#EEF2F8"/>
+</svg>

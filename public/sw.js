@@ -1,6 +1,6 @@
 /* Public app shell and viewed photos; mutable translations always revalidate. */
 const CACHE = 'royalhome-v4-i18n';
-const PRECACHE = ['/', '/index.html', '/offline.html', '/manifest.webmanifest', '/pwa-icon-192.png', '/pwa-icon-512.png', '/images/logo-royal-2026.webp'];
+const PRECACHE = ['/', '/index.html', '/offline.html', '/manifest.webmanifest', '/pwa-icon-192.png', '/pwa-icon-512.png', '/favicon.svg', '/images/logo-royal-2026.webp'];
 
 function forbidsStorage(response) {
   return /(?:^|,)\s*(?:no-store|private)\b/i.test(response.headers.get('cache-control') || '');
