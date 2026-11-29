@@ -19,6 +19,7 @@ const SITE_ORIGIN = "https://royalhome.tj";
 const FILENAME_RE = /^[a-f0-9-]{10,80}\.webp$/i;
 
 const cache = new Map<string, Buffer>();
+const inflight = new Map<string, Promise<Buffer | null>>();
 const MAX_CACHE_ENTRIES = 500;
 
 export const OG_WIDTH = 1200;
@@ -30,19 +31,25 @@ const MAX_UPSCALE = 2;
  * (fit contain) поверх размытой и затемнённой копии того же фото (cover).
  * Маленький исходник не растягиваем на весь холст — только до MAX_UPSCALE. */
 export async function renderOgCanvas(input: Buffer): Promise<Buffer> {
-  const oriented = await sharp(input).rotate().toBuffer({ resolveWithObject: true });
-  const { width, height } = oriented.info;
-  if (!width || !height) throw new Error("og-image: нет размеров исходника");
-  const base = oriented.data;
-  const background = await sharp(base)
+  // Один декодинг исходника: поворот по EXIF и уменьшение до 1200px в сырой
+  // буфер (без промежуточного кодирования), дальше фон и фото берутся из него.
+  const { data, info } = await sharp(input)
+    .rotate()
+    .resize(OG_WIDTH, OG_WIDTH, { fit: "inside", withoutEnlargement: true })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  const base = () => sharp(data, { raw: { width, height, channels: info.channels } });
+  const background = await base()
     .resize(OG_WIDTH, OG_HEIGHT, { fit: "cover" })
     .blur(28)
     .modulate({ brightness: 0.55 })
+    .png({ compressionLevel: 0 })
     .toBuffer();
   const scale = Math.min(OG_WIDTH / width, OG_HEIGHT / height, MAX_UPSCALE);
   const fgW = Math.max(1, Math.min(OG_WIDTH, Math.round(width * scale)));
   const fgH = Math.max(1, Math.min(OG_HEIGHT, Math.round(height * scale)));
-  const foreground = await sharp(base).resize(fgW, fgH, { fit: "fill" }).toBuffer();
+  const foreground = await base().resize(fgW, fgH, { fit: "fill" }).png({ compressionLevel: 0 }).toBuffer();
   return sharp(background)
     .composite([{ input: foreground, left: Math.round((OG_WIDTH - fgW) / 2), top: Math.round((OG_HEIGHT - fgH) / 2) }])
     .jpeg({ quality: 85 })
@@ -63,16 +70,25 @@ export async function getOgImageJpeg(filename: string): Promise<Buffer | null> {
   if (!FILENAME_RE.test(filename)) return null;
   const cached = cache.get(filename);
   if (cached) return cached;
-  try {
-    const buf = await convert(filename);
-    if (!buf) return null;
-    if (cache.size >= MAX_CACHE_ENTRIES) cache.delete(cache.keys().next().value as string);
-    cache.set(filename, buf);
-    return buf;
-  } catch (err) {
-    console.error(`[ogImage] Не удалось сконвертировать ${filename}:`, err);
-    return null;
-  }
+  // Параллельные скрейперы одного файла ждут одну и ту же отрисовку.
+  const running = inflight.get(filename);
+  if (running) return running;
+  const job = (async () => {
+    try {
+      const buf = await convert(filename);
+      if (!buf) return null;
+      if (cache.size >= MAX_CACHE_ENTRIES) cache.delete(cache.keys().next().value as string);
+      cache.set(filename, buf);
+      return buf;
+    } catch (err) {
+      console.error(`[ogImage] Не удалось сконвертировать ${filename}:`, err);
+      return null;
+    } finally {
+      inflight.delete(filename);
+    }
+  })();
+  inflight.set(filename, job);
+  return job;
 }
 
 /** Превращает абсолютную или относительную ссылку на /uploads/<uuid>.webp в
@@ -81,7 +97,18 @@ export async function getOgImageJpeg(filename: string): Promise<Buffer | null> {
  * как есть. */
 export function ogImageUrl(url: string): string {
   const m = /\/uploads\/([a-f0-9-]{10,80})\.webp$/i.exec(url);
-  return m ? `${SITE_ORIGIN}/api/og-image/${m[1]}.jpg` : url;
+  // ?v=2: ответ прокси кэшируется как immutable на год; новая версия адреса
+  // заставляет скрейперы и браузеры забыть старый маленький JPEG.
+  return m ? `${SITE_ORIGIN}/api/og-image/${m[1]}.jpg?v=${OG_VERSION}` : url;
+}
+
+const OG_VERSION = 2;
+const OG_PROXY_RE = /\/api\/og-image\/[a-f0-9-]{10,80}\.jpg(?:\?v=\d+)?$/i;
+
+/** true, если картинка по этой ссылке заведомо 1200×630: прокси превью или
+ * общая og-image.jpg. Для остальных (обложки блога не WebP) размеры не пишем. */
+export function isOgSizedImage(url: string): boolean {
+  return OG_PROXY_RE.test(url) || url === `${SITE_ORIGIN}/og-image.jpg`;
 }
 
 /** Обратное преобразование: ":id.jpg" из URL прокси → исходное имя файла
