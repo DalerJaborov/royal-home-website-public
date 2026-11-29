@@ -73,9 +73,10 @@ describe("страница Академии /academy", () => {
     expect(once.match(/og:image:width/g)).toHaveLength(1);
   });
 
-  it("чужие страницы размер академической картинки не получают", async () => {
+  it("чужие страницы наш шаг не меняет (размер им ставит общая инъекция)", async () => {
     const head = await headForPath("/privacy");
-    expect(withAcademyImageSize(injectSeo(template, head), head)).not.toContain("og:image:width");
+    const html = injectSeo(template, head);
+    expect(withAcademyImageSize(html, head)).toBe(html);
     expect(head.image).not.toContain("academy-og");
   });
 
