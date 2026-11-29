@@ -22,6 +22,7 @@ export interface AcademyCopy {
   openLabel: string;
   crmLabel: string;
   note: string;
+  invite: string;
   homeLabel: string;
 }
 
@@ -34,16 +35,18 @@ export const ACADEMY_COPY: Record<AcademyLocale, AcademyCopy> = {
     openLabel: 'Открыть Академию',
     crmLabel: 'Курс по CRM',
     note: 'Откроется в Telegram',
+    invite: 'Доступ по приглашению: если вас ещё нет в списке, отправьте заявку внутри приложения.',
     homeLabel: 'На сайт ROYAL HOME',
   },
   tg: {
     title: 'Академияи ROYAL HOME: дарсҳои видеоӣ оид ба фурӯши амвол ва CRM',
-    description: 'Дарсҳои видеоӣ оид ба фурӯши амвол ва CRM ба забонҳои русӣ ва тоҷикӣ. Дар вақти қулай омӯзед, дар Telegram.',
+    description: 'Дарсҳои видеоӣ оид ба фурӯши амвол ва CRM ба забонҳои русӣ ва тоҷикӣ. Ҳар вақти мувофиқ омӯзед, дар Telegram.',
     heading: 'Академияи ROYAL HOME',
-    lead: 'Дарсҳои видеоӣ оид ба фурӯши амвол ва CRM. Ба забонҳои русӣ ва тоҷикӣ. Дар вақти барои худ қулай омӯзед.',
-    openLabel: 'Академияро кушодан',
-    crmLabel: 'Курс оид ба CRM',
+    lead: 'Дарсҳои видеоӣ оид ба фурӯши амвол ва CRM. Ба забонҳои русӣ ва тоҷикӣ. Ҳар вақти барои шумо мувофиқ омӯзед.',
+    openLabel: 'Академияро кушоед',
+    crmLabel: 'Курси CRM',
     note: 'Дар Telegram кушода мешавад',
+    invite: 'Дастрасӣ бо даъват: агар шумо ҳанӯз дар рӯйхат набошед, дар дохили барнома дархост фиристед.',
     homeLabel: 'Ба сайти ROYAL HOME',
   },
 };

@@ -359,7 +359,8 @@ export async function headForPath(requestPath: string): Promise<Head> {
     catch { return { ...fallback, status: 503 }; }
   }
   // Страница Академии: свои тексты и картинка, русская и таджикская версии (без словарей из базы).
-  if (identity.basePath === '/academy' && identity.locale !== 'en') return academyHead(identity.locale) as Head;
+  const academy = identity.basePath === '/academy' ? academyHead(identity.locale) : null;
+  if (academy) return academy;
   const original = await russianHeadForPath(identity.basePath + request.search);
   try {
     // Hono supplies an absolute request URL; locale identity accepts a pathname.

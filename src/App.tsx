@@ -53,7 +53,7 @@ function AppShell() {
   const t = useMemo(() => translateDisplayStrings(translations.ru, text), [text]);
   const isAdminRoute = pathname.startsWith('/admin') || pathname === '/login';
   // Академия — самостоятельная страница-визитка со своими русским и таджикским текстами: без шапки, подвала и ожидания словаря.
-  const isAcademy = pathname === '/academy';
+  const isAcademy = pathname === '/academy' && locale !== 'en';
   useSwipeBackGesture();
   useStatusBarColor();
   useAnalyticsTracker();

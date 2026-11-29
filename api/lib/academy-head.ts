@@ -40,7 +40,7 @@ export function academyHead(locale: PublicLocale): Head | null {
       url, inLanguage: locale, publisher: { '@type': 'Organization', name: 'ROYAL HOME', '@id': `${ORIGIN}/#organization` } },
     body: `<main><h1>${esc(copy.heading)}</h1><p>${esc(copy.lead)}</p>` +
       `<p><a href="${esc(ACADEMY_HOME_URL)}">${esc(copy.openLabel)}</a> · <a href="${esc(ACADEMY_CRM_URL)}">${esc(copy.crmLabel)}</a></p>` +
-      `<p><a href="${locale === 'tg' ? '/tg' : '/'}">${esc(copy.homeLabel)}</a></p></main>`,
+      `<p>${esc(copy.invite)}</p><p><a href="${locale === 'tg' ? '/tg' : '/'}">${esc(copy.homeLabel)}</a></p></main>`,
   };
 }
 

@@ -42,6 +42,7 @@ describe("страница Академии /academy", () => {
     expect(html).toContain('<html lang="ru">');
     expect(html).toContain(ACADEMY_HOME_URL);
     expect(html).toContain(ACADEMY_CRM_URL);
+    expect(html).toContain("Доступ по приглашению");
   });
 
   it("таджикская версия: свой адрес, тексты и перекрёстные hreflang, без записи в базе переводов", async () => {
@@ -52,6 +53,8 @@ describe("страница Академии /academy", () => {
     expect(meta(html, "og:image")).toBe("https://royalhome.tj/academy-og.jpg");
     expect(meta(html, "og:locale")).toBe("tg_TJ");
     expect(html).toContain("Академияи ROYAL HOME");
+    expect(html).toContain("Дастрасӣ бо даъват");
+    expect(html).not.toMatch(/қулай|кушодан/);
     expect(html).toContain('hreflang="ru" href="https://royalhome.tj/academy"');
     expect(html).toContain('hreflang="tg" href="https://royalhome.tj/tg/academy"');
     expect(html).toContain('<link rel="canonical" href="https://royalhome.tj/tg/academy"');
