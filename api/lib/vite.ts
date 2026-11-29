@@ -4,6 +4,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import fs from "fs";
 import path from "path";
 import { headForPath, injectSeo } from "./prerenderSeo";
+import { withAcademyImageSize } from "./academy-head";
 import { getCmsEntry, getAllCmsEntries } from "../queries/cms";
 import { CMS_BOOTSTRAP_ID, serializeCmsBootstrap, parseCmsBootstrap } from '@contracts/cms-bootstrap';
 import { resolvePublicPath } from '@contracts/public-i18n';
@@ -104,6 +105,7 @@ export function serveStaticFiles(app: App) {
     }
     let html = prioritizeHeadingFont(injectSeo(head.hydrate ? renderedTemplate : indexTemplate, head), c.req.path, head.hydrate);
     html = prioritizeHomePaint(html, c.req.path, head.hydrate === true);
+    html = withAcademyImageSize(html, head);
     // Meta Pixel: только при заданном META_PIXEL_ID и не на /admin (docs/meta-pixel.md).
     html = injectMetaPixel(html, env.metaPixelId, basePath, metaLoaderVersion);
     if (cmsSource) html = html.replace('</body>', () => `<script type="application/json" id="${CMS_BOOTSTRAP_ID}">${cmsSource}</script>\n</body>`);

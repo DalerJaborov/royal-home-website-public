@@ -39,6 +39,7 @@ import { CATALOG_BOOTSTRAP_ID, LISTING_BOOTSTRAP_ID, serializeCatalogBootstrap, 
 import { listingFactsHtml } from './listing-facts';
 import { districtFromPath, isInventoryPage } from '@contracts/district-catalog';
 import { districtPageData, districtNavigationHtml } from './district-catalog';
+import { academyHead } from './academy-head';
 
 const SITE_ORIGIN = "https://royalhome.tj";
 const DEFAULT_TITLE = "Купить квартиру в Душанбе | ROYAL HOME — Недвижимость";
@@ -357,6 +358,9 @@ export async function headForPath(requestPath: string): Promise<Head> {
     try { return await videoWatchHead(Number(watch[1]), identity.locale) ?? { ...fallback, status: 404 }; }
     catch { return { ...fallback, status: 503 }; }
   }
+  // Страница Академии: свои тексты и картинка, русская и таджикская версии (без словарей из базы).
+  const academy = identity.basePath === '/academy' ? academyHead(identity.locale) : null;
+  if (academy) return academy;
   const original = await russianHeadForPath(identity.basePath + request.search);
   try {
     // Hono supplies an absolute request URL; locale identity accepts a pathname.
