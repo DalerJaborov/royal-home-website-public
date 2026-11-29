@@ -411,6 +411,9 @@ export function injectSeo(html: string, head: Head): string {
   out = setMetaContent(out, "property", "og:type", head.type);
   out = setMetaContent(out, "property", "og:url", head.url);
   out = setMetaContent(out, "property", "og:image", head.image);
+  // Оба размера известны: общая og-image.jpg и прокси /api/og-image/*.jpg — ровно 1200×630.
+  out = setMetaContent(out, "property", "og:image:width", "1200");
+  out = setMetaContent(out, "property", "og:image:height", "630");
   out = setMetaContent(out, "property", "og:locale", head.language === 'tg' ? 'tg_TJ' : head.language === 'en' ? 'en_US' : 'ru_TJ');
 
   out = setMetaContent(out, "name", "twitter:title", title);

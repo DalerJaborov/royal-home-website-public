@@ -7,7 +7,9 @@ vi.mock("../queries/articles", () => ({ findPublishedArticleBySlug: vi.fn(), fin
 import { findListingById, findAllListings } from "../queries/listings";
 import { getCmsEntry } from "../queries/cms";
 import { findPublishedArticleBySlug, findPublishedArticles } from "../queries/articles";
+import sharp from "sharp";
 import { headForPath, injectSeo } from "./prerenderSeo";
+import { renderOgCanvas } from "./ogImage";
 
 const listing = {
   id: 101, title: "Квартира $& <окна>", location: "Сино, Душанбе", price: 800000,
@@ -133,5 +135,23 @@ describe("SEO public HTML", () => {
     expect(home.body).toContain("СВОЙ ДОМ");
     expect(home.body).toContain("Описание из действующего CMS");
     expect((await headForPath("/contacts")).body).toContain("Адрес офиса из CMS");
+  });
+});
+
+describe("og:image 1200x630", () => {
+  const photo = (w: number, h: number) => sharp({ create: { width: w, height: h, channels: 3, background: { r: 200, g: 60, b: 40 } } }).webp().toBuffer();
+
+  it("canvas is exactly 1200x630 for small, large, portrait and tiny inputs", async () => {
+    for (const [w, h] of [[377, 330], [4000, 3000], [600, 1200], [3000, 500], [1, 1]] as const) {
+      const out = await renderOgCanvas(await photo(w, h));
+      const meta = await sharp(out).metadata();
+      expect([meta.format, meta.width, meta.height]).toEqual(["jpeg", 1200, 630]);
+    }
+  });
+
+  it("injectSeo declares og:image width and height", () => {
+    const html = injectSeo(template, { title: "t", description: "d", image: "https://royalhome.tj/og-image.jpg", url: "https://royalhome.tj/", type: "website" });
+    expect(html).toContain('property="og:image:width" content="1200"');
+    expect(html).toContain('property="og:image:height" content="630"');
   });
 });

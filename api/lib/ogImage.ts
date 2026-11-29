@@ -21,14 +21,38 @@ const FILENAME_RE = /^[a-f0-9-]{10,80}\.webp$/i;
 const cache = new Map<string, Buffer>();
 const MAX_CACHE_ENTRIES = 500;
 
+export const OG_WIDTH = 1200;
+export const OG_HEIGHT = 630;
+// Маленькие фото увеличиваем не больше чем вдвое: дальше картинка мылится.
+const MAX_UPSCALE = 2;
+
+/** Холст ровно 1200×630 (рекомендация Open Graph): фото целиком по центру
+ * (fit contain) поверх размытой и затемнённой копии того же фото (cover).
+ * Маленький исходник не растягиваем на весь холст — только до MAX_UPSCALE. */
+export async function renderOgCanvas(input: Buffer): Promise<Buffer> {
+  const oriented = await sharp(input).rotate().toBuffer({ resolveWithObject: true });
+  const { width, height } = oriented.info;
+  if (!width || !height) throw new Error("og-image: нет размеров исходника");
+  const base = oriented.data;
+  const background = await sharp(base)
+    .resize(OG_WIDTH, OG_HEIGHT, { fit: "cover" })
+    .blur(28)
+    .modulate({ brightness: 0.55 })
+    .toBuffer();
+  const scale = Math.min(OG_WIDTH / width, OG_HEIGHT / height, MAX_UPSCALE);
+  const fgW = Math.max(1, Math.min(OG_WIDTH, Math.round(width * scale)));
+  const fgH = Math.max(1, Math.min(OG_HEIGHT, Math.round(height * scale)));
+  const foreground = await sharp(base).resize(fgW, fgH, { fit: "fill" }).toBuffer();
+  return sharp(background)
+    .composite([{ input: foreground, left: Math.round((OG_WIDTH - fgW) / 2), top: Math.round((OG_HEIGHT - fgH) / 2) }])
+    .jpeg({ quality: 85 })
+    .toBuffer();
+}
+
 async function convert(filename: string): Promise<Buffer | null> {
   const res = await fetch(`${SITE_ORIGIN}/uploads/${filename}`, { signal: AbortSignal.timeout(10_000) });
   if (!res.ok) return null;
-  const input = Buffer.from(await res.arrayBuffer());
-  // 1200px по широкой стороне — с запасом выше рекомендаций Open Graph
-  // (1200×630), но не оригинал в несколько мегапикселей: скрейперы читают
-  // превью-картинку лишь один раз, гнать полный размер незачем.
-  return sharp(input).rotate().resize(1200, 1200, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();
+  return renderOgCanvas(Buffer.from(await res.arrayBuffer()));
 }
 
 /** Отдаёt JPEG-версию фото объекта по имени файла (без /uploads/ и расширения
